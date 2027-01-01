@@ -101,4 +101,59 @@ document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefa
 renderCourses();renderApps();homeFilter();
 </script>
 </body>
-</html>
+<!-- ===== BAWA - LOGIN + WALLET + SERVICES - ONE CODE ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<!-- LOGIN BOX -->
+<div id="loginBox" style="background:#14141c;padding:16px;border-radius:16px;max-width:420px;margin:16px auto;color:#fff">
+<h2>LOGIN</h2>
+<input id="email" type="email" placeholder="Email" style="width:100%;padding:12px;margin:6px 0;border-radius:10px">
+<input id="password" type="password" placeholder="Password" style="width:100%;padding:12px;margin:6px 0;border-radius:10px">
+<button onclick="doLogin()" style="width:100%;padding:12px;background:#e11d48;color:#fff;border:0;border-radius:10px;font-weight:800">LOGIN</button>
+<button onclick="doSignup()" style="width:100%;padding:12px;background:#222;margin-top:8px;color:#fff;border:1px solid #444;border-radius:10px">CREATE NEW ACCOUNT</button>
+<p id="loginMsg"></p>
+</div>
+
+<!-- MY ACCOUNT + WALLET + DEPOSIT -->
+<div id="accountBox" style="display:none;background:#14141c;padding:16px;border-radius:16px;max-width:480px;margin:16px auto;color:#fff">
+<h2 id="userName">User</h2><p id="userEmail"></p>
+<div style="background:#0d0d12;padding:14px;border-radius:14px;display:flex;justify-content:space-between">
+<div><small>WALLET BALANCE</small><div id="walletBal" style="font-size:26px;font-weight:900">Rs 0</div><small style="color:#3ddc84">✅ ACCOUNT ACTIVE</small></div>
+<button onclick="document.getElementById('depositBox').scrollIntoView({behavior:'smooth'})" style="background:#e11d48;color:#fff;border:0;padding:10px;border-radius:10px">Add Money +</button>
+</div>
+<div id="depositBox" style="margin-top:14px">
+<h3>Add Money</h3><p>Scan QR Code to Pay</p>
+<img src="qr.jpg" style="width:100%;max-width:240px;background:#fff;border-radius:14px;padding:8px">
+<p style="text-align:center"><b>Account Name:</b> Hakim Khan<br><b>JazzCash:</b> 03065423563</p>
+<input id="depAmount" type="number" placeholder="Amount (Rs)" style="width:100%;padding:12px;margin:6px 0;border-radius:10px">
+<input id="depSender" placeholder="Your Easypaisa / JazzCash Number" style="width:100%;padding:12px;margin:6px 0;border-radius:10px">
+<input id="depTrx" placeholder="Transaction ID" style="width:100%;padding:12px;margin:6px 0;border-radius:10px">
+<button onclick="submitDeposit()" style="width:100%;padding:12px;background:#e11d48;color:#fff;border:0;border-radius:10px;font-weight:800">Submit Deposit</button>
+<div id="depMsg"></div><div id="depStatus"></div>
+<button id="adminBtn" style="display:none;width:100%;margin-top:10px;background:#ffcc00;color:#000;padding:12px;border:0;border-radius:10px;font-weight:800">🛠 ADMIN PANEL</button>
+</div>
+<button onclick="doLogout()" style="width:100%;margin-top:12px;background:#3a0d14;color:#fff;padding:12px;border:1px solid #7a1a28;border-radius:10px">Logout</button>
+</div>
+
+<!-- SERVICES - 4 BOXES -->
+<div style="padding:16px">
+<h2 style="text-align:center;color:#fff">SERVICES</h2>
+<div style="background:#fff;border-radius:16px;overflow:hidden;margin:12px 0"><img src="tiktok.jpg" style="width:100%"><div style="padding:12px"><b>TIKTOK VIRAL ACCOUNT</b><br><span style="color:red;font-weight:800">60% OFF</span><br><del>Rs. 999</del> <b style="color:#e11d48;font-size:20px">Rs. 399</b><p>👁️ 680 visits</p><button onclick="buyService('TIKTOK VIRAL ACCOUNT',399)" style="width:100%;background:#111;color:#fff;padding:12px;border-radius:10px;font-weight:800">Order Now</button></div></div>
+<div style="background:#fff;border-radius:16px;overflow:hidden;margin:12px 0"><img src="website.jpg" style="width:100%"><div style="padding:12px"><b>MAKE YOUR OWN WEBSITE</b><br><span style="color:red;font-weight:800">67% OFF</span><br><del>Rs. 3000</del> <b style="color:#e11d48;font-size:20px">Rs. 999</b><p>👁️ 680 visits</p><button onclick="buyService('MAKE YOUR OWN WEBSITE',999)" style="width:100%;background:#111;color:#fff;padding:12px;border-radius:10px;font-weight:800">Order Now</button></div></div>
+<div style="background:#fff;border-radius:16px;overflow:hidden;margin:12px 0"><img src="channel.jpg" style="width:100%"><div style="padding:12px"><b>BAN WHATSAPP CHANNEL</b><br><span style="color:red;font-weight:800">50% OFF</span><br><del>Rs. 599</del> <b style="color:#e11d48;font-size:20px">Rs. 299</b><p>👁️ 680 visits</p><button onclick="buyService('BAN WHATSAPP CHANNEL',299)" style="width:100%;background:#111;color:#fff;padding:12px;border-radius:10px;font-weight:800">Order Now</button></div></div>
+<div style="background:#fff;border-radius:16px;overflow:hidden;margin:12px 0"><img src="poll.jpg" style="width:100%"><div style="padding:12px"><b>WHATSAPP POLL VOTES CHANNEL REACTS</b><br><span style="color:red;font-weight:800">50% OFF</span><br><del>Rs. 399</del> <b style="color:#e11d48;font-size:20px">Rs. 199</b><p>👁️ 680 visits</p><button onclick="buyService('WHATSAPP POLL VOTES',199)" style="width:100%;background:#111;color:#fff;padding:12px;border-radius:10px;font-weight:800">Order Now</button></div></div>
+</div>
+
+<script>
+const firebaseConfig={apiKey:"AIzaSyCAgV-OaUZq9osce3wrpsfMH77y8OhW-HQ",authDomain:"bawa-editx.firebaseapp.com",projectId:"bawa-editx",storageBucket:"bawa-editx.firebasestorage.app",messagingSenderId:"557300989094",appId:"1:557300989094:web:57f18a8bf8de2fcd000867"};
+firebase.initializeApp(firebaseConfig); const auth=firebase.auth();
+const ADMIN_EMAIL='bawaffo@gmail.com';
+async function doLogin(){ let e=document.getElementById('email').value, p=document.getElementById('password').value; try{ await auth.signInWithEmailAndPassword(e,p); document.getElementById('loginMsg').textContent='Login ho gaya!'; }catch(err){ document.getElementById('loginMsg').textContent=err.message; } }
+async function doSignup(){ let e=document.getElementById('email').value, p=document.getElementById('password').value; try{ await auth.createUserWithEmailAndPassword(e,p); document.getElementById('loginMsg').textContent='Account ban gaya!'; }catch(err){ document.getElementById('loginMsg').textContent=err.message; } }
+async function doLogout(){ await auth.signOut(); document.getElementById('loginBox').style.display='block'; document.getElementById('accountBox').style.display='none'; }
+function getWallet(){ let u=auth.currentUser; return u ? (localStorage.getItem('bawa_wallet_'+u.uid)||'0') : '0'; }
+function submitDeposit(){ let amt=document.getElementById('depAmount').value, snd=document.getElementById('depSender').value, trx=document.getElementById('depTrx').value; if(!amt||!snd||!trx){ document.getElementById('depMsg').textContent='Teeno box bharo'; return; } let all=JSON.parse(localStorage.getItem('bawa_deposits')||'[]'); all.push({amount:amt,sender:snd,trx:trx,email:auth.currentUser.email,time:new Date().toLocaleString()}); localStorage.setItem('bawa_deposits',JSON.stringify(all)); document.getElementById('depMsg').textContent='Deposit bhej di gayi!'; document.getElementById('depStatus').innerHTML='⏳ <b>Aapki payment Pending me hai</b><br><small>Rs '+amt+' - Admin approve ka wait karein</small>'; }
+function buyService(name,price){ let u=auth.currentUser; if(!u){ alert('Please Login First'); return; } let w=parseInt(getWallet()); if(w<price){ alert('Insufficient Balance. Please Add Money First.'); return; } let o=JSON.parse(localStorage.getItem('bawa_orders')||'[]'); o.push({name:name,price:price,email:u.email,status:'Pending'}); localStorage.setItem('bawa_orders',JSON.stringify(o)); alert('AAP NE '+name+' BUY KAR LIYA HAI. IS NUMBER PAR MESSAGE KAREN: +923259789202'); window.open('https://wa.me/923259789202?text=Hi, Maine '+name+' buy kiya hai','_blank'); }
+auth.onAuthStateChanged(u=>{ if(u){ document.getElementById('loginBox').style.display='none'; document.getElementById('accountBox').style.display='block'; document.getElementById('userEmail').textContent=u.email; document.getElementById('userName').textContent=u.email.split('@')[0].toUpperCase(); document.getElementById('walletBal').textContent='Rs '+getWallet(); if(u.email.toLowerCase()===ADMIN_EMAIL) document.getElementById('adminBtn').style.display='block'; } });
+</script></html>
